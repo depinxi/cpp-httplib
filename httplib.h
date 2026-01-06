@@ -3244,11 +3244,19 @@ private:
       msg.id = value;
     } else if (field == "retry") {
       // Parse retry interval in milliseconds
+#ifndef CPPHTTPLIB_NO_EXCEPTIONS
       try {
         retry_ms = std::stoi(value);
       } catch (...) {
         // Invalid retry value, ignore
       }
+#else
+        retry_ms = std::stoi(value);
+        if (retry_ms == 0 && errno == EINVAL) {
+            // Invalid retry value, ignore
+            ;
+        }
+#endif
     }
     // Unknown fields are ignored per SSE spec
 
